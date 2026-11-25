@@ -1,1 +1,233 @@
-[]
+[
+  {
+    "MaKhachHang": "KH0000001",
+    "HoTen": "Nguyễn Văn An",
+    "Email": "nguyenvanan@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$DC6UPm2pXCJhXtygwvvajg$rldSuI9jfV7u3SVzTFPmTws9LuGcf7CMb7tQ0yHhjGA",
+    "SoDienThoai": "0901234567",
+    "DiaChi": "123 Lê Duẩn, Đà Nẵng",
+    "GioiTinh": "Nam\\r\\n",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-01-10 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000002",
+    "HoTen": "Trần Thị Bích",
+    "Email": "tranthib@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$JBz9+GUjtW7lkrNB44JziA$GOi8BcBx53DR4umGrEWs5/7uxd3hhiZoeruo1oifR7I",
+    "SoDienThoai": "0912345678",
+    "DiaChi": "45 Nguyễn Văn Linh, Đà Nẵng",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-01-15 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000003",
+    "HoTen": "Lê Hoàng Cường",
+    "Email": "lehoangcuong@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$ZwmTF+GDH4/Jcj9HsehYrA$rLcqTdLmB8zVmKnVp+JETbWsVEH1tgSDBY4jYcNbOCc",
+    "SoDienThoai": "0923456789",
+    "DiaChi": "67 Trần Phú, Hội An",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-01-20 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000004",
+    "HoTen": "Phạm Thị Dung",
+    "Email": "phamthidung@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$0F1jaM+kfPfpK3J/vaDLpA$ariUIF6blkHXZE/ZgKVfc1No5uAYvfTnqVAAh4S12u4",
+    "SoDienThoai": "0934567890",
+    "DiaChi": "89 Hùng Vương, Đà Nẵng",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-01-25 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000005",
+    "HoTen": "Hoàng Văn Em",
+    "Email": "hoangvanem@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$qjzE2qw/ybAlcWCnU0yx/w$7ZCjexXWuQC0wwDsVrRZ7995oS4Il/rEBdicah2zAHw",
+    "SoDienThoai": "0945678901",
+    "DiaChi": "12 Điện Biên Phủ, Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-02-01 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000006",
+    "HoTen": "Võ Thị Phương",
+    "Email": "vothiphuong@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$KzpU3AzLb2vz4FGiG0Z7zg$4+isTELMdpm2ewBRgkSZPQK1yBxGdOy5dTZo2IRzvp8",
+    "SoDienThoai": "0956789012",
+    "DiaChi": "34 Phan Chu Trinh, Đà Nẵng",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-02-05 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000007",
+    "HoTen": "Đặng Văn Giang",
+    "Email": "dangvangiang@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$fDPOK9wKQIeNK5jeG7KEAA$iyINm9zRrBnj2GKcHValq2/ypElZq6qUrrstBR6A5Kk",
+    "SoDienThoai": "0967890123",
+    "DiaChi": "56 Lý Thường Kiệt, Huế",
+    "GioiTinh": "Nam\\r\\n",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-02-10 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000008",
+    "HoTen": "Bùi Thị Hoa",
+    "Email": "buithihoa@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$lxQ+a0+1aI+HSPgMqcIQUg$5CWFmN0c1H8V9NtqC0gtxIhyQ3f9BarJT9ytHCnRNA8",
+    "SoDienThoai": "0978901234",
+    "DiaChi": "78 Nguyễn Huệ, TP.HCM",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-02-15 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000009",
+    "HoTen": "Ngô Văn Hùng",
+    "Email": "ngovanhung@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$FqnTv0fCO8TWoOMuFWwF0g$pRGi8ndZthtvccq3vAdcGNjhFkRpzciiFlxWW5ytJD0",
+    "SoDienThoai": "0989012345",
+    "DiaChi": "90 Trần Hưng Đạo, Hà Nội",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-02-20 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000010",
+    "HoTen": "Đinh Thị Kim",
+    "Email": "dinhthikim@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$YXKOB14A9JEYpg/xfxnWaw$ex69mdeH9a32/VWQYIKxtoIB6HhaO6MBpRI98wrF2Zw",
+    "SoDienThoai": "0990123456",
+    "DiaChi": "11 Lê Lợi, Đà Nẵng",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-02-25 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000011",
+    "HoTen": "Trương Văn Long",
+    "Email": "truongvanlong@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$36UDNrj02hX1zteACFJvtA$UMhmUh9lR5dToOosENntUfg+IgwCM201iEXATJOxdyY",
+    "SoDienThoai": "0901111111",
+    "DiaChi": "22 Hoàng Diệu, Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-03-01 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000012",
+    "HoTen": "Lý Thị Mai",
+    "Email": "lythimai@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$wYQP6tNODHxcyVMmWdYRuQ$WBDzX+yBNTjVofjrrSAW/JQsz8J0NwjgmbFdnV30A94",
+    "SoDienThoai": "0902222222",
+    "DiaChi": "33 Pasteur, TP.HCM",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-03-05 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000013",
+    "HoTen": "Phan Văn Nam",
+    "Email": "phanvannam@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$1FJNmwEGFhoazUSOk74+bQ$QG0aMV1JA04zdcO1oA4GlrV1OHVXNcdkZVKyYdItGNs",
+    "SoDienThoai": "0903333333",
+    "DiaChi": "44 Bạch Đằng, Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-03-10 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000014",
+    "HoTen": "Dương Thị Oanh",
+    "Email": "duongthioanh@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$LIVW5KRlXMhcFtHTBD9fdw$OpKVXcl/C+y5QWAEY43qquQTzYsulgSFfvzeK/qyDY4",
+    "SoDienThoai": "0904444444",
+    "DiaChi": "55 Ngô Quyền, Hà Nội",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-03-15 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000015",
+    "HoTen": "Vũ Văn Phúc",
+    "Email": "vuvanphuc@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$K25IvgJn1sVhr+aAMbAhjw$7X00ZU29OJVKXv89wIDi0sbyWrvxD5JwT0luurRimzY",
+    "SoDienThoai": "0905555555",
+    "DiaChi": "66 Trần Quốc Toản, Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-03-20 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000016",
+    "HoTen": "Mai Thị Quỳnh",
+    "Email": "maithiquynh@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$U9yrdmd7jxrVKGw9kTC3GQ$s/5A9ji2ccmt4JJQDQLJzbo79eSwiGvXufaisjGSthk",
+    "SoDienThoai": "0906666666",
+    "DiaChi": "77 Phan Đình Phùng, Đà Nẵng",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-03-25 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000017",
+    "HoTen": "Cao Văn Sơn",
+    "Email": "caovanson@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$fxLayIbUNAZUQDWMFDe6eQ$fzzZ0N+8tQLvjqkluhufr+cXqO1riwRcnRb0olmq89E",
+    "SoDienThoai": "0907777777",
+    "DiaChi": "88 Nguyễn Tri Phương, Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-04-01 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000018",
+    "HoTen": "Lê Thị Thu",
+    "Email": "lethithu@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$AbPTK20f+z4gr9jJnFYVzg$xWXk6ru9JZka2LTS1G1M0HXr4XdXPflOdyGEoBImxM0",
+    "SoDienThoai": "0908888888",
+    "DiaChi": "99 Võ Thị Sáu, TP.HCM",
+    "GioiTinh": "Nữ",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-04-05 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000019",
+    "HoTen": "Hướng Tổ Quốc",
+    "Email": "quoc@gmail.com",
+    "MatKhau": "123456789",
+    "SoDienThoai": "0877333333",
+    "DiaChi": "78A Phan Văn Trị, TP.Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-04-06 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000020",
+    "HoTen": "Vĩnh Bảo Quốc Trung",
+    "Email": "trung@gmail.com",
+    "MatKhau": "$2a$10$s5CZGt/PUVT5E6r28iDnk.6zpeZ/NeCFFZurmHwXzkmVhw1FbuHKi",
+    "SoDienThoai": "0877335299",
+    "DiaChi": "286 Hà Huy Tập, An Khê, Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "KhachHang",
+    "NgayTao": "2026-05-01 00:00:00"
+  },
+  {
+    "MaKhachHang": "KH0000021",
+    "HoTen": "Nguyễn Trường Quốc",
+    "Email": "quoc93346@gmail.com",
+    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$cNCOMxccSEUxByIWWbiXpA$Qiq20hQZCWEDV8lV+qmuixg2JQUbwf3Bb5Dz4QL3Snc",
+    "SoDienThoai": "0877335286",
+    "DiaChi": "78A Phan Văn Trị, An Khê, Đà Nẵng",
+    "GioiTinh": "Nam",
+    "LoaiTaiKhoan": "Admin",
+    "NgayTao": "2026-04-06 00:00:00"
+  }
+]

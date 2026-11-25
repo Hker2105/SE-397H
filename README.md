@@ -1,16 +1,15 @@
-# G5 LAPTOP - Website bán laptop (Frontend + Backend)
+# G5 LAPTOP - Website bán laptop
 
 Repo này gồm:
 - **Frontend tĩnh**: HTML/CSS/JS ở root (`index.html`, `Owner/`, `Admin/`, `Asset/`, ...).
-- **Backend API**: Node.js/Express ở `backend/`.
+- **Backend API**: Node.js/Express, dùng dữ liệu từ `data/` và SQL dump trong `backend/database/`.
 
-Từ bản cập nhật mới, backend đã serve luôn frontend nên bạn có thể mở toàn bộ web tại **http://localhost:5000**.
+Server ở thư mục gốc phục vụ frontend và API tại **http://localhost:3001** để không đụng cổng 3000 của bản web kia. Chạy lệnh từ `backend/` như hướng dẫn dưới đây.
 
 ---
 
 ## 1) Yêu cầu môi trường
 - Node.js >= 18
-- MySQL >= 8.0
 
 ---
 codex/fix-bugs-in-repository-d2y4lo
@@ -23,17 +22,11 @@ cd backend
 npm install
 ```
 
-Tạo file env:
-
-```bash
-cp .env.example .env
-```
-
-Chỉnh lại thông tin DB/JWT trong `backend/.env`.
+Server mặc định không cần MySQL hoặc cấu hình `.env` để khởi động.
 
 ---
 
-## 3) Tạo database schema
+## 3) Database tùy chọn (backend cũ)
 
 Schema đầy đủ nằm tại `backend/database/schema.sql`.
 
@@ -63,72 +56,48 @@ npm start
 ```
 
 Mở trình duyệt:
-- Home: `http://localhost:5000/`
-- Login owner: `http://localhost:5000/Owner/login.html`
-- Admin products: `http://localhost:5000/Admin/product_management.html`
+- Home: `http://localhost:3001/`
+- Login owner: `http://localhost:3001/Owner/login.html`
+- Admin products: `http://localhost:3001/Admin/product_management.html`
 
-API vẫn ở namespace `/api/*`, ví dụ:
-- `POST /api/auth/login`
-- `GET /api/san-pham`
+API ở namespace `/api/*`, ví dụ `GET /api/sanphams` và `POST /api/chatbot`.
 
 ---
 
-## 5) Scripts
+## 5) Chatbot AI (G5 Bot)
+
+Web có sẵn chatbot hỗ trợ khách hàng ở góc phải mọi trang (tự gắn qua `Asset/Js/footer.js`).
+
+- **Không cần cấu hình gì**: bot dùng bộ trả lời theo mẫu kết hợp tìm sản phẩm thật từ database (gợi ý laptop, kiểm tra giá, thông tin cửa hàng, hướng dẫn đặt hàng).
+- **Muốn bot trả lời tự nhiên bằng AI thật**: thêm API key (bất kỳ API tương thích OpenAI) vào `backend/.env`:
+
+```env
+AI_API_KEY=your_api_key
+AI_API_URL=https://api.z.ai/api/paas/v4/chat/completions
+AI_MODEL=glm-4-flash
+```
+
+API: `POST /api/chatbot` với body `{ "message": "...", "history": [...] }` → `{ reply, source }` (`source` = `ai` hoặc `rule`).
+
+---
+
+## 6) Scripts
 
 Trong `backend/package.json`:
-- `npm start`: chạy production mode (`node server.js`)
-- `npm run dev`: chạy với nodemon
+- `npm start`: chạy server ở thư mục gốc (`node ../server.js`)
+- `npm run dev`: chạy server ở thư mục gốc với nodemon
+- `npm run doctor`: kiểm tra cú pháp server
 
-Cách import:
-
-## 6) Ghi chú
+## 7) Ghi chú
 - File `.env` và `node_modules` đã được ignore bằng `.gitignore`.
 - Upload ảnh sản phẩm sẽ nằm trong thư mục `uploads/`.
 
 
 ---
 
-## 7) Troubleshooting nhanh
+## 8) Troubleshooting nhanh
 
-### Lỗi `SyntaxError: Unexpected token 'in'` trong `backend/server.js`
-Nếu bạn thấy lỗi kiểu này và dòng lỗi chứa chữ lạ như tên branch (ví dụ `codex/fix-bugs-...`), file `backend/server.js` ở máy bạn đã bị chèn nhầm text.
+Nếu lệnh báo cổng 3001 đang được sử dụng, dừng tiến trình đang dùng cổng đó hoặc đặt biến `PORT` sang một cổng khác. Có thể kiểm tra cú pháp server bằng `npm run doctor` trong thư mục `backend/`.
 
-Cách xử lý:
-
-```bash
-git checkout -- backend/server.js   # nếu đang ở thư mục repo
-# HOẶC: git checkout -- server.js  # nếu bạn đang đứng trong thư mục backend
-cd backend
-npm start
-```
-
-Nếu vẫn lỗi, đồng bộ lại branch mới nhất rồi chạy lại:
-
-```bash
-git pull
-cd backend
-npm install
-npm start
-```
-
-
-Cách xử lý:
-
-## 8) Lưu ý cho Windows PowerShell
+## 9) Lưu ý cho Windows PowerShell
 - Không chạy lệnh `bash` nếu máy bạn không cài Git Bash/WSL.
-- Dùng `Copy-Item .env.example .env` thay cho một số hướng dẫn shell khác nếu cần.
-- Nếu chạy `npm start` báo lỗi syntax ở `backend/server.js`, chạy:
-
-```powershell
-git checkout -- backend/server.js   # nếu đang ở thư mục repo
-# HOẶC: git checkout -- server.js  # nếu bạn đang đứng trong thư mục backend
-cd backend
-npm start
-```
-
-- Có thể tự kiểm tra nhanh file trước khi chạy bằng:
-
-```powershell
-cd backend
-npm run doctor
-```

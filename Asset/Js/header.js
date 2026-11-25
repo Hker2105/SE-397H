@@ -9,10 +9,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     updateCartBadge();
     updateAuthMenu();
+    loadCategoryMenu();
   } catch (error) {
     console.error('Không thể tải header:', error);
   }
 });
+
+/** Nhúng menu danh mục sản phẩm (chỉ hiện ở trang chủ và trang sản phẩm) */
+function loadCategoryMenu() {
+  if (window.G5CategoryMenu) return;
+
+  const script = document.createElement('script');
+  script.src = '/Asset/Js/category-menu.js';
+  document.body.appendChild(script);
+}
 
 function getCartItems() {
   try {

@@ -1,7 +1,8 @@
-const API = 'http://127.0.0.1:3000/api';
+const API = 'http://127.0.0.1:3001/api';
 let allProducts = [];
 let filteredProducts = [];
 let currentPage = 1;
+let categoryKeywords = [];
 const PRODUCTS_PER_PAGE = 15;
 
 function formatPrice(price) {
@@ -31,7 +32,9 @@ function applyFilters() {
   const filtered = allProducts.filter((item) => {
     const okPrice = inRange(Number(item.Gia || 0), range);
     const okName = !keyword || String(item.TenSP || '').toLowerCase().includes(keyword);
-    return okPrice && okName;
+    const okCategory = !categoryKeywords.length
+      || categoryKeywords.some((kw) => String(item.TenSP || '').toLowerCase().includes(kw));
+    return okPrice && okName && okCategory;
   });
 
   filteredProducts = filtered;
@@ -55,7 +58,7 @@ function renderProducts(products) {
   if (!grid) return;
 
   if (!products.length) {
-    grid.innerHTML = '<p>Không có sản phẩm ở mức giá này</p>';
+    grid.innerHTML = '<p>Không có sản phẩm phù hợp bộ lọc</p>';
     return;
   }
 
@@ -145,6 +148,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const query = new URLSearchParams(window.location.search).get('q');
   const input = document.querySelector('.search-box input');
   if (query && input) input.value = decodeURIComponent(query);
+
+  // Menu danh mục ở header gửi sự kiện kèm từ khoá cần lọc
+  document.addEventListener('g5-category-change', (e) => {
+    categoryKeywords = Array.isArray(e.detail?.keywords) ? e.detail.keywords : [];
+    applyFilters();
+  });
 
   document.querySelector('.btn-filter')?.addEventListener('click', applyFilters);
   document.querySelectorAll('input[name="price-filter"]').forEach((el) => el.addEventListener('change', applyFilters));

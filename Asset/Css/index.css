@@ -91,28 +91,8 @@ a {
     justify-content: space-between;
 }
 
-.category-list {
-    list-style: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    width: 98%;
-    background: #fff;
-    border: 1px solid #ddd;
-}
-
-.category-list li a {
-    display: block;
-    padding: 12px 15px;
-    border-bottom: 1px solid #eee;
-    color: #555;
-    transition: background 0.2s;
-}
-
-.category-list li a:hover {
-    background-color: #f5f5f5;
-    color: #00e5ff;
-}
+/* Menu danh mục sản phẩm dùng chung được render bởi Asset/Js/category-menu.js
+   (CSS nằm ở style.css với class .g5-cat-menu) */
 
 /* Menu chính */
 .main-menu {
@@ -286,11 +266,6 @@ a {
     border: 1px solid #ddd;
     text-align: center;
     vertical-align: middle;
-}
-
-
-.category-list {
-    display: none;
 }
 
 .category-list.is-open {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta charset="UTF-8">
@@ -15,67 +15,78 @@
         <div id="header"></div>
 
         <script src="../Asset/Js/header.js"></script>
-        
+
         <div class="contain">
             <div class="header_contain">
-                <h1>GIỎ HÀNG</h1>
+                <h1><i class="fa-solid fa-cart-shopping"></i> GIỎ HÀNG</h1>
             </div>
-            <div class="cart_contain">
-                <div class="info_cart">
-                    <ul class="info_cart-title">
-                        <div class="cart_about">
-                            <li>Sản phẩm</li>
-                            <!-- <div class="info_cart-frame"></div> -->
-                        </div>
-                        <div class="cart_about">
-                            <li>Đơn giá</li>
-                            <!-- <div class="info_cart-frame"></div> -->
-                        </div>
-                        <div class="cart_about">
-                            <li>Số lượng</li>
-                            <!-- <div class="info_cart-frame"></div> -->
-                        </div>
-                        <div class="cart_about">
-                            <li>Thành tiền</li>
-                            <!-- <div class="info_cart-frame"></div> -->
-                        </div>
-                        <div class="cart_about">
-                            <li>Xoá</li>
-                            <!-- <div class="info_cart-frame"></div> -->
-                        </div>
-                    </ul>
-                </div>
-                <div class="price_cart">
 
-                    <div class="price_cart-discount">
-                        <div class="show_discount">Mã giảm giá</div>
-                        <div class="add_discount"><a href="#">Áp dụng mã</a></div>
+            <div class="cart_contain">
+                <!-- Danh sách sản phẩm -->
+                <section class="cart_panel cart_items">
+                    <div class="cart_items-head">
+                        <span>Sản phẩm</span>
+                        <span>Đơn giá</span>
+                        <span>Số lượng</span>
+                        <span>Thành tiền</span>
+                        <span class="cart_col-remove">Xoá</span>
                     </div>
-                    <h2 class="price_cart-info-header">Tóm tắt giỏ hàng</h2>
-                    <div class="price_cart-info">
-                        <div class="cost_cart">
-                            <div class="cost_cart-child">
-                                <div class="cost_cart-text">Tổng tiền</div>
-                                <div class="cost_cart-number">VNĐ</div>
-                            </div>
-                            <div class="cost_cart-child">
-                                <div class="cost_cart-transport">Phí vận chuyển</div>
-                                <div class="cost_cart-number">VNĐ</div>
-                            </div>
+
+                    <div class="cart_items-body" id="cartItemsBody"></div>
+
+                    <div class="cart_empty" id="cartEmpty" hidden>
+                        <i class="fa-solid fa-cart-plus"></i>
+                        <p>Giỏ hàng của bạn đang trống</p>
+                        <a class="cart_empty-btn" href="/Owner/sanphamcuahang.html">Khám phá sản phẩm</a>
+                    </div>
+
+                    <div class="cart_items-foot">
+                        <a class="cart_continue" href="/Owner/sanphamcuahang.html">
+                            <i class="fa-solid fa-arrow-left"></i> Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </section>
+
+                <!-- Tóm tắt đơn hàng -->
+                <aside class="cart_panel cart_summary">
+                    <h2 class="cart_summary-title"><i class="fa-solid fa-receipt"></i> Tóm tắt đơn hàng</h2>
+
+                    <div class="cart_voucher">
+                        <input type="text" id="voucherInput" placeholder="Nhập mã giảm giá" autocomplete="off">
+                        <button type="button" id="voucherApply">Áp dụng</button>
+                    </div>
+                    <p class="cart_voucher-msg" id="voucherMsg" hidden></p>
+
+                    <div class="cart_summary-rows">
+                        <div class="cart_row">
+                            <span>Tổng tiền hàng</span>
+                            <strong id="cartSubtotal">0 VNĐ</strong>
+                        </div>
+                        <div class="cart_row">
+                            <span>Phí vận chuyển</span>
+                            <strong id="cartShipping">0 VNĐ</strong>
+                        </div>
+                        <div class="cart_row cart_row-discount" id="cartDiscountRow" hidden>
+                            <span>Giảm giá <button type="button" id="voucherRemove">Gỡ mã</button></span>
+                            <strong id="cartDiscount">0 VNĐ</strong>
                         </div>
                     </div>
-                    <div class="price_cart-footer">
-                        <div class="show_price">
-                            <div class="total_price">Tổng cộng</div>
-                            <div class="total_price-number">VNĐ</div>
-                        </div>
-                        <button class="button_buy">
-                            <h3>Thanh toán</h3>
-                        </button>
+
+                    <div class="cart_total">
+                        <span>Tổng cộng</span>
+                        <strong id="cartTotal">0 VNĐ</strong>
                     </div>
-                </div>
+
+                    <button class="cart_checkout" id="checkoutBtn">
+                        <i class="fa-solid fa-lock"></i> Thanh toán
+                    </button>
+                    <p class="cart_note">
+                        <i class="fa-solid fa-shield-halved"></i> Bảo hành chính hãng — Hỗ trợ trả góp 0%
+                    </p>
+                </aside>
             </div>
         </div>
+
         <div id="footer"></div>
 
     <script src="/Asset/Js/footer.js"></script>

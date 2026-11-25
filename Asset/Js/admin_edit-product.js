@@ -1,4 +1,4 @@
-const API = 'http://127.0.0.1:3000/api';
+const API = 'http://127.0.0.1:3001/api';
 
 const urlParams = new URLSearchParams(window.location.search);
 const MaSP = urlParams.get('id');
@@ -38,7 +38,7 @@ async function loadSanPham() {
         document.getElementById('SoLuongTon').value = sp.SoLuongTon;
 
         const img = document.getElementById('currentImage');
-        img.src = `http://127.0.0.1:3000/uploads/${sp.HinhAnh}`;
+        img.src = `http://127.0.0.1:3001/uploads/${sp.HinhAnh}`;
         img.onerror = () => img.src = '/Asset/img/no-image.png';
 
         await loadOptions(sp.MaDM, sp.MaHang, sp.MaNCC);
