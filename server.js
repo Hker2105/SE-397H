@@ -6,7 +6,7 @@
  *   server/services/              - truy xuất dữ liệu (SQL file, JSON store, chatbot)
  *   server/middlewares/           - xử lý lỗi tập trung
  *
- * Chạy: node server.js  ->  http://localhost:3001
+ * Chạy: node server.js  ->  http://localhost:3000
  */
 const express = require('express');
 const path = require('path');
@@ -18,7 +18,7 @@ const apiRoutes = require('./server/routes');
 const { notFound, errorHandler } = require('./server/middlewares/errorHandler');
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3000;
 
 // Frontend pages are often opened through VS Code Live Server (port 5500).
 // Allow those local pages to call this API on port 3000.
@@ -33,6 +33,7 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 app.use(express.static(__dirname));
+app.use('/uploads', express.static(path.join(__dirname, 'backend', 'uploads')));
 
 app.use('/api', apiRoutes);
 
