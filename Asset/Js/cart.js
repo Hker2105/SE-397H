@@ -39,7 +39,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------------------
   // Voucher: kiểm tra qua API (nếu có), nhưng trang vẫn dùng được khi API lỗi
   // ---------------------------------------------------------------------------
-  const API_CANDIDATES = ['/api', 'http://127.0.0.1:3001/api'];
+  const API_CANDIDATES = ['/api', 'http://127.0.0.1:3000/api'];
 
   async function fetchVouchers() {
     const remembered = sessionStorage.getItem('g5CartApi');
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ---------------------------------------------------------------------------
   // Ảnh sản phẩm: thử lần lượt các đường dẫn (giống index.js), lỗi thì hiện icon
   // ---------------------------------------------------------------------------
-  const CART_API = 'http://127.0.0.1:3001/api';
+  const CART_API = 'http://127.0.0.1:3000/api';
 
   function getImageCandidates(fileName) {
     const raw = String(fileName || '').trim();
