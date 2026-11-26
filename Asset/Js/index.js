@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
-  const API = 'http://127.0.0.1:3001/api';
+  const API = 'http://127.0.0.1:3000/api';
   let allProducts = [];
   function escapeHtml(text) {
       return String(text || '')
