@@ -11,7 +11,7 @@
   if (window.G5Chatbot) return;
 
   // Thử lần lượt các địa chỉ API, nhớ lại địa chỉ chạy được
-  const API_CANDIDATES = ['http://127.0.0.1:3001/api', '/api'];
+  const API_CANDIDATES = ['http://127.0.0.1:3000/api', '/api'];
   let workingApi = sessionStorage.getItem('g5ChatbotApi') || null;
 
   const QUICK_REPLIES = [
