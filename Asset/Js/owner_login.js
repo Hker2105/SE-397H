@@ -1,4 +1,4 @@
-const API = 'http://127.0.0.1:3001/api';
+const API = 'http://127.0.0.1:3000/api';
 
 function generateCaptcha() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
