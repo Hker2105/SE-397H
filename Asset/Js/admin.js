@@ -33,7 +33,7 @@ function toggleMenu(e, element){
 
 async function loadUnreadBadge() {
     try {
-        const res = await fetch('http://127.0.0.1:3001/api/lienhehotros?limit=200&page=1');
+        const res = await fetch('http://127.0.0.1:3000/api/lienhehotros?limit=200&page=1');
         if (!res.ok) return;
         const json = await res.json();
 
