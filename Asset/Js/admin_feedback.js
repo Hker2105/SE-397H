@@ -1,4 +1,4 @@
-const API = 'http://127.0.0.1:3001/api';
+const API = 'http://127.0.0.1:3000/api';
 let allData = [];
 let khachHangMap = {};
 let sanPhamMap = {};
@@ -58,7 +58,7 @@ function renderTable(data) {
             <td>${kh.HoTen || item.MaKhachHang}</td>
             <td>${sp.TenSP || item.MaSP || ''}</td>
             <td>
-                <img src="http://127.0.0.1:3001/uploads/${sp.HinhAnh || ''}"
+                <img src="http://127.0.0.1:3000/uploads/${sp.HinhAnh || ''}"
                      style="width:50px; height:50px; object-fit:cover;"
                      onerror="this.src='/Asset/img/no-image.png'">
             </td>
