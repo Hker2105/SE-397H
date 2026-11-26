@@ -97,4 +97,64 @@ router.post('/chatbot', asyncRoute(async (req, res) => {
   return res.json(reply);
 }));
 
+const store = require('./services/jsonStore');
+
+/** Tạo CRUD đơn giản cho một bảng lưu trong data/<name>.json */
+function addCrud(path, name, idField, prefix, extra = {}) {
+  router.get(`/${path}`, asyncRoute(async (req, res) => {
+    const limit = Number(req.query.limit) || 100;
+    const rows = store.readAll(name);
+    return res.json({ message: 'Thành công', data: rows.slice(0, limit) });
+  }));
+
+  router.get(`/${path}/:id`, asyncRoute(async (req, res) => {
+    const row = store.readAll(name).find((r) => String(r[idField]) === req.params.id);
+    if (!row) return res.status(404).json({ message: 'Không tìm thấy dữ liệu.' });
+    return res.json({ data: row });
+  }));
+
+  router.post(`/${path}`, asyncRoute(async (req, res) => {
+    const rows = store.readAll(name);
+    const row = {
+      ...(extra.defaults || {}),
+      ...req.body,
+      [idField]: req.body[idField] || `${prefix}${Date.now()}${Math.floor(Math.random() * 100)}`,
+      createdAt: new Date().toISOString(),
+    };
+    rows.push(row);
+    store.writeAll(name, rows);
+    return res.status(201).json({ message: 'Tạo thành công.', data: row });
+  }));
+
+  router.put(`/${path}/:id`, asyncRoute(async (req, res) => {
+    const rows = store.readAll(name);
+    const idx = rows.findIndex((r) => String(r[idField]) === req.params.id);
+    if (idx === -1) return res.status(404).json({ message: 'Không tìm thấy dữ liệu.' });
+    rows[idx] = { ...rows[idx], ...req.body, [idField]: rows[idx][idField], updatedAt: new Date().toISOString() };
+    store.writeAll(name, rows);
+    return res.json({ message: 'Cập nhật thành công.', data: rows[idx] });
+  }));
+
+  router.delete(`/${path}/:id`, asyncRoute(async (req, res) => {
+    const rows = store.readAll(name);
+    const next = rows.filter((r) => String(r[idField]) !== req.params.id);
+    if (next.length === rows.length) return res.status(404).json({ message: 'Không tìm thấy dữ liệu.' });
+    store.writeAll(name, next);
+    return res.json({ message: 'Xoá thành công.' });
+  }));
+}
+
+addCrud('donhangs', 'donhangs', 'MaDH', 'DH', { defaults: { TinhTrang: 'Chờ xác nhận' } });
+addCrud('danhgias', 'danhgias', 'MaDG', 'DG');
+addCrud('lienhehotros', 'lienhehotros', 'MaLH', 'LH', { defaults: { TrangThai: 'Chưa trả lời' } });
+addCrud('danhmucs', 'danhmucs', 'MaDM', 'DM');
+
+// Thông tin một khách hàng (trang "Thông tin tài khoản" cần route này)
+router.get('/khachhangs/:id', asyncRoute(async (req, res) => {
+  const customers = await customerService.getCustomers();
+  const c = customers.find((x) => String(x.MaKhachHang) === req.params.id);
+  if (!c) return res.status(404).json({ message: 'Không tìm thấy khách hàng.' });
+  return res.json({ data: c });
+}));
+
 module.exports = router;
