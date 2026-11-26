@@ -4,7 +4,7 @@ Repo này gồm:
 - **Frontend tĩnh**: HTML/CSS/JS ở root (`index.html`, `Owner/`, `Admin/`, `Asset/`, ...).
 - **Backend API**: Node.js/Express, dùng dữ liệu từ `data/` và SQL dump trong `backend/database/`.
 
-Server ở thư mục gốc phục vụ frontend và API tại **http://localhost:3001** để không đụng cổng 3000 của bản web kia. Chạy lệnh từ `backend/` như hướng dẫn dưới đây.
+Server ở thư mục gốc phục vụ frontend và API tại **http://localhost:3000** để không đụng cổng 3000 của bản web kia. Chạy lệnh từ `backend/` như hướng dẫn dưới đây.
 
 ---
 
@@ -56,9 +56,9 @@ npm start
 ```
 
 Mở trình duyệt:
-- Home: `http://localhost:3001/`
-- Login owner: `http://localhost:3001/Owner/login.html`
-- Admin products: `http://localhost:3001/Admin/product_management.html`
+- Home: `http://localhost:3000/`
+- Login owner: `http://localhost:3000/Owner/login.html`
+- Admin products: `http://localhost:3000/Admin/product_management.html`
 
 API ở namespace `/api/*`, ví dụ `GET /api/sanphams` và `POST /api/chatbot`.
 
@@ -97,7 +97,7 @@ Trong `backend/package.json`:
 
 ## 8) Troubleshooting nhanh
 
-Nếu lệnh báo cổng 3001 đang được sử dụng, dừng tiến trình đang dùng cổng đó hoặc đặt biến `PORT` sang một cổng khác. Có thể kiểm tra cú pháp server bằng `npm run doctor` trong thư mục `backend/`.
+Nếu lệnh báo cổng 3000 đang được sử dụng, dừng tiến trình đang dùng cổng đó hoặc đặt biến `PORT` sang một cổng khác. Có thể kiểm tra cú pháp server bằng `npm run doctor` trong thư mục `backend/`.
 
 ## 9) Lưu ý cho Windows PowerShell
 - Không chạy lệnh `bash` nếu máy bạn không cài Git Bash/WSL.
