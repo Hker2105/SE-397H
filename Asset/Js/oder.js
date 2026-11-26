@@ -101,12 +101,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- Kiểm tra dữ liệu ----------
   const validate = () => {
-<<<<<<< HEAD
     if (!inputs.name.value.trim()) return alert('Vui lòng nhập họ và tên');
     if (!inputs.phone.value.trim()) return alert('Vui lòng nhập số điện thoại');
     if (!inputs.email.value.trim()) return alert('Vui lòng nhập email');
     if (!inputs.address.value.trim()) return alert('Vui lòng nhập địa chỉ');
-=======
     const get = (el) => (el ? el.value.trim() : '');
 
     if (!get(inputs.name)) { alert('Vui lòng nhập họ và tên'); return false; }
@@ -121,7 +119,6 @@ document.addEventListener('DOMContentLoaded', () => {
       window.location.href = 'pay.html';
       return false;
     }
->>>>>>> de7f61ce77e26c92f1fd0ddf5262c3b0f741c2fa
     return true;
   };
 
@@ -209,12 +206,9 @@ document.addEventListener('DOMContentLoaded', () => {
       phone: inputs.phone.value.trim(),
       email: inputs.email.value.trim(),
       address: inputs.address.value.trim(),
-<<<<<<< HEAD
       note: inputs.note.value.trim(),
-=======
       note,
       paymentMethod: getPaymentMethod(),
->>>>>>> de7f61ce77e26c92f1fd0ddf5262c3b0f741c2fa
       cartItems,
       total: subtotal,
       shippingFee: SHIPPING_FEE,
