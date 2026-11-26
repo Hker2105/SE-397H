@@ -223,7 +223,7 @@
     "MaKhachHang": "KH0000021",
     "HoTen": "Nguyễn Trường Quốc",
     "Email": "quoc93346@gmail.com",
-    "MatKhau": "$argon2id$v=19$m=65536,t=3,p=4$cNCOMxccSEUxByIWWbiXpA$Qiq20hQZCWEDV8lV+qmuixg2JQUbwf3Bb5Dz4QL3Snc",
+    "MatKhau": "$2a$10$uOas4DKn5Nt5pgGoxJyX8upZ2k3TQY5LbIY9omrKhJjXxddRlpkwu",
     "SoDienThoai": "0877335286",
     "DiaChi": "78A Phan Văn Trị, An Khê, Đà Nẵng",
     "GioiTinh": "Nam",
