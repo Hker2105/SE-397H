@@ -2,13 +2,12 @@ const API = 'http://127.0.0.1:3000/api';
 const SOON_DAYS = 7; // còn ≤ 7 ngày là "Sắp hết hạn"
 
 /**
- * Tên cột trong bảng vouchers. Mỗi trường có nhiều tên dự phòng,
- * phần tử ĐẦU TIÊN cũng là tên dùng khi gửi lên server lúc tạo voucher.
- * Nếu cột thật của bạn khác, chỉ cần sửa ở đây.
+ * Tên cột trong bảng vouchers. Phần tử ĐẦU TIÊN là tên dùng khi gửi lên server.
+ * id   = khóa chính (MaVC), code = mã người dùng nhập (MaVoucher).
  */
 const FIELDS = {
     id:    ['MaVC'],
-    name:  ['TenVoucher', 'TenVC', 'TenChienDich', 'MoTa'],
+    code:  ['MaVoucher'],
     type:  ['LoaiGiam', 'LoaiGiamGia', 'LoaiVC'],
     value: ['GiaTriGiam', 'GiaTri', 'SoTienGiam', 'PhanTramGiam', 'MucGiam'],
     start: ['NgayBatDau', 'NgayBD', 'NgayBatDauApDung'],
@@ -18,6 +17,7 @@ const FIELDS = {
 
 let vouchers = [];
 let orders = [];
+let editingId = null; // null = đang tạo mới, có giá trị = đang sửa voucher đó
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
@@ -31,6 +31,16 @@ const get = (obj, key) => {
         if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') return obj[k];
     }
     return '';
+};
+
+// "2026-05-04T00:00:00.000Z" -> "2026-05-04" (tránh lệch múi giờ)
+const toDateInput = (v) => (v ? String(v).slice(0, 10) : '');
+// "2026-05-04" -> "04/05/2026"
+const fmtDate = (v) => {
+    const d = toDateInput(v);
+    if (!d) return '--';
+    const [y, m, day] = d.split('-');
+    return `${day}/${m}/${y}`;
 };
 
 async function fetchAll(path) {
@@ -53,12 +63,16 @@ function getStatus(v) {
 }
 
 // ---------- Loại giảm giá ----------
-function describeDiscount(v) {
+function isPercentType(v) {
     const type = String(get(v, 'type'));
     const value = Number(get(v, 'value'));
-    if (!value) return type || '--';
-    const isPercent = /percent|%|phan\s?tram/i.test(type) || (value <= 100 && !/vnd|tien/i.test(type));
-    return isPercent ? `Giảm ${value}%` : `Giảm ${value.toLocaleString('vi-VN')} VNĐ`;
+    return /percent|%|phan\s?tram/i.test(type) || (value <= 100 && !/vnd|tien/i.test(type));
+}
+
+function describeDiscount(v) {
+    const value = Number(get(v, 'value'));
+    if (!value) return String(get(v, 'type')) || '--';
+    return isPercentType(v) ? ` ${value}%` : `${value.toLocaleString('vi-VN')} VNĐ`;
 }
 
 // ---------- Thống kê ----------
@@ -73,7 +87,6 @@ function renderStats() {
         const d = new Date(o.NgayDat);
         return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     });
-    // Tiền giảm = giá gốc x số lượng - tổng tiền thực trả
     const discountOf = (o) => Math.max(0, Number(o.DonGia || 0) * Number(o.SoLuong || 1) - Number(o.TongTien || 0));
 
     $('statActive').textContent = `${active}/${vouchers.length}`;
@@ -86,32 +99,39 @@ function renderStats() {
 function renderTable() {
     const keyword = normalize($('searchInput').value);
     const rows = vouchers.filter((v) =>
-        !keyword || normalize(get(v, 'id')).includes(keyword) || normalize(get(v, 'name')).includes(keyword));
+        !keyword || normalize(get(v, 'code')).includes(keyword) || normalize(get(v, 'id')).includes(keyword));
 
     const tbody = $('voucher-body');
     if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center">Không có dữ liệu</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center">Không có dữ liệu</td></tr>';
         return;
     }
 
     tbody.innerHTML = rows.map((v, i) => {
         const st = getStatus(v);
-        const id = get(v, 'id');
+        const id = esc(get(v, 'id'));
         return `
         <tr>
             <td>${i + 1}</td>
-            <td>${esc(id)}</td>
-            <td>${esc(get(v, 'name'))}</td>
+            <td>${esc(get(v, 'code'))}</td>
+            <td>${fmtDate(get(v, 'start'))}</td>
+            <td>${fmtDate(get(v, 'end'))}</td>
             <td>${esc(describeDiscount(v))}</td>
+            <td>${esc(get(v, 'qty') !== '' ? get(v, 'qty') : '--')}</td>
             <td><span class="vc-badge ${st.key}">${st.text}</span></td>
-            <td><a class="vc-del" onclick="deleteVoucher('${esc(id)}')">Xoá <i class="fa-regular fa-trash-can"></i></a></td>
+            <td>
+                <a class="vc-edit" onclick="editVoucher('${id}')">Edit <i class="fa-regular fa-pen-to-square"></i></a>
+                <a class="vc-del" onclick="deleteVoucher('${id}')">Xoá <i class="fa-regular fa-trash-can"></i></a>
+            </td>
         </tr>`;
     }).join('');
 }
 
 // ---------- Xoá ----------
 async function deleteVoucher(id) {
-    if (!confirm(`Bạn có chắc muốn xoá voucher ${id}?`)) return;
+    const v = vouchers.find((x) => String(get(x, 'id')) === String(id));
+    const label = v ? get(v, 'code') || id : id;
+    if (!confirm(`Bạn có chắc muốn xoá voucher ${label}?`)) return;
     try {
         const res = await fetch(`${API}/vouchers/${encodeURIComponent(id)}`, { method: 'DELETE' });
         const json = await res.json().catch(() => ({}));
@@ -122,45 +142,93 @@ async function deleteVoucher(id) {
     }
 }
 
-// ---------- Tạo mới ----------
+// ---------- Form tạo / sửa ----------
 function openModal() {
-    ['fId', 'fName', 'fValue', 'fStart', 'fEnd'].forEach((id) => { $(id).value = ''; });
-    $('fQty').value = 100;
     $('voucherModal').classList.add('open');
 }
-const closeModal = () => $('voucherModal').classList.remove('open');
+const closeModal = () => {
+    $('voucherModal').classList.remove('open');
+    editingId = null;
+};
+
+function openCreate() {
+    editingId = null;
+    $('vcModalTitle').textContent = 'Tạo voucher mới';
+    ['fCode', 'fValue', 'fStart', 'fEnd'].forEach((id) => { $(id).value = ''; });
+    $('fType').value = 'VND';
+    $('fQty').value = 100;
+    openModal();
+}
+
+function editVoucher(id) {
+    const v = vouchers.find((x) => String(get(x, 'id')) === String(id));
+    if (!v) return;
+
+    editingId = get(v, 'id');
+    $('vcModalTitle').textContent = `Chỉnh sửa voucher ${get(v, 'code') || editingId}`;
+    $('fCode').value = get(v, 'code');
+    $('fType').value = isPercentType(v) ? 'PERCENT' : 'VND';
+    $('fValue').value = get(v, 'value');
+    $('fStart').value = toDateInput(get(v, 'start'));
+    $('fEnd').value = toDateInput(get(v, 'end'));
+    $('fQty').value = get(v, 'qty') || 1;
+    openModal();
+}
+
+// Mã khóa chính kế tiếp: VC0000011, VC0000012, ...
+function nextVoucherId() {
+    const nums = vouchers
+        .map((v) => parseInt(String(get(v, 'id')).replace(/\D/g, ''), 10))
+        .filter((n) => !Number.isNaN(n));
+    return 'VC' + String((nums.length ? Math.max(...nums) : 0) + 1).padStart(7, '0');
+}
 
 async function saveVoucher() {
-    const id = $('fId').value.trim();
-    const name = $('fName').value.trim();
+    const code = $('fCode').value.trim();
     const value = Number($('fValue').value);
     const end = $('fEnd').value;
+    const start = $('fStart').value;
 
-    if (!id || !name || !value || !end) {
-        alert('Vui lòng nhập Mã, Tên, Giá trị giảm và Ngày hết hạn.');
+    if (!code || !value || !end) {
+        alert('Vui lòng nhập Mã voucher, Giá trị giảm và Ngày hết hạn.');
+        return;
+    }
+    if (start && start > end) {
+        alert('Ngày bắt đầu không được sau ngày hết hạn.');
+        return;
+    }
+    const duplicated = vouchers.some((v) =>
+        normalize(get(v, 'code')) === normalize(code) && String(get(v, 'id')) !== String(editingId));
+    if (duplicated) {
+        alert('Mã voucher này đã tồn tại.');
         return;
     }
 
-    const type = $('fType').value; // VND | PERCENT
     const body = {
-        [FIELDS.id[0]]: id,
-        [FIELDS.name[0]]: name,
-        [FIELDS.type[0]]: type,
+        [FIELDS.code[0]]: code,
+        [FIELDS.type[0]]: $('fType').value, // VND | PERCENT
         [FIELDS.value[0]]: value,
         [FIELDS.end[0]]: end,
         [FIELDS.qty[0]]: Number($('fQty').value) || 1,
     };
-    if ($('fStart').value) body[FIELDS.start[0]] = $('fStart').value;
+    if (start) body[FIELDS.start[0]] = start;
+
+    const isEdit = editingId !== null;
+    if (!isEdit) body[FIELDS.id[0]] = nextVoucherId();
 
     try {
-        const res = await fetch(`${API}/vouchers`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-        });
+        const res = await fetch(
+            isEdit ? `${API}/vouchers/${encodeURIComponent(editingId)}` : `${API}/vouchers`,
+            {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body),
+            }
+        );
         const json = await res.json().catch(() => ({}));
         if (!res.ok) {
-            alert('Tạo voucher thất bại: ' + [json.message, json.error].filter(Boolean).join(': '));
+            alert((isEdit ? 'Cập nhật' : 'Tạo') + ' voucher thất bại: ' +
+                [json.message, json.error].filter(Boolean).join(': '));
             return;
         }
         closeModal();
@@ -178,13 +246,13 @@ async function loadData() {
         renderTable();
     } catch (err) {
         console.error('Lỗi tải voucher:', err);
-        $('voucher-body').innerHTML = '<tr><td colspan="6" style="text-align:center">Không tải được dữ liệu</td></tr>';
+        $('voucher-body').innerHTML = '<tr><td colspan="7" style="text-align:center">Không tải được dữ liệu</td></tr>';
     }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
     $('searchInput').addEventListener('input', renderTable);
-    $('btnCreate').addEventListener('click', openModal);
+    $('btnCreate').addEventListener('click', openCreate);
     $('btnCancel').addEventListener('click', closeModal);
     $('btnSave').addEventListener('click', saveVoucher);
     $('voucherModal').addEventListener('click', (e) => { if (e.target.id === 'voucherModal') closeModal(); });
