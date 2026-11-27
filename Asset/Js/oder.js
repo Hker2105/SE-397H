@@ -143,6 +143,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
   };
 
+    const getNextOrderNumber = async () => {
+    const res = await fetch(`${API}/donhangs?limit=10000`);
+    const json = await res.json();
+    const nums = (json.data || [])
+      .map((d) => parseInt(String(d.MaDH).replace(/\D/g, ''), 10))
+      .filter((n) => !Number.isNaN(n));
+    return (nums.length ? Math.max(...nums) : 0) + 1;
+  };
+
   const sendOrdersToServer = async (items, note) => {
     const maKH = getCurrentUser()?.MaKhachHang;
     if (!maKH) throw new Error('Không tìm thấy mã khách hàng, vui lòng đăng nhập lại.');
@@ -153,25 +162,29 @@ document.addEventListener('DOMContentLoaded', () => {
       throw new Error('Không xác định được mã sản phẩm: ' + missing.map((m) => m.name).join(', '));
     }
 
-    for (const item of resolved) {
-      const res = await fetch(`${API}/donhangs`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          MaKhachHang: maKH,
-          MaSP: item.MaSP,
-          SoLuong: item.quantity,
-          DonGia: item.price,
-          TongTien: item.price * item.quantity,
-          NgayDat: new Date().toISOString().split('T')[0],
-          GhiChu: note,
-          TinhTrang: 'Chờ xác nhận',
-        }),
-      });
-      if (!res.ok) {
-        const json = await res.json().catch(() => ({}));
-        throw new Error(json.message || 'Server từ chối tạo đơn hàng');
-      }
+    let next = await getNextOrderNumber();
+    const today = new Date().toISOString().split('T')[0];
+
+    const payload = resolved.map((item) => ({
+      MaDH: 'DH' + String(next++).padStart(7, '0'),
+      MaKhachHang: maKH,
+      MaSP: item.MaSP,
+      SoLuong: item.quantity,
+      DonGia: item.price,
+      NgayDat: today,
+      TongTien: item.price * item.quantity,
+      TinhTrang: 'Chờ xác nhận',
+      GhiChu: note,
+    }));
+
+    const res = await fetch(`${API}/donhangs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const json = await res.json().catch(() => ({}));
+      throw new Error([json.message, json.error].filter(Boolean).join(': ') || 'Server từ chối tạo đơn hàng');
     }
   };
 
