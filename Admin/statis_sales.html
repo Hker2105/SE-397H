@@ -107,7 +107,7 @@
                 </ul>
             </li>
             <li><a href="/Admin/customer_management.html">Quản lý tài khoản</a></li>
-            <li><a href="#">Quản lý voucher</a></li>
+            <li><a href="/Admin/voucher_management.html">Quản lý voucher</a></li>
 
         </ul>
     </div>
@@ -167,49 +167,109 @@
 <script src="/Asset/Js/admin.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-const data = {
-    labels: ['ASUS ROG', 'Dell XPS', 'Acer Aspire', 'MacBook Pro', 'Lenovo ThinkPad'],
-    sold: [30, 20, 50, 15, 25],
-    revenue: [52990000, 45990000, 12990000, 49990000, 38990000]
-};
+const API = 'http://127.0.0.1:3000/api';
+const COUNTED_STATUSES = ['Đang giao', 'Đã giao'];
+const TOP_N = 10;
 
-const ctx = document.getElementById('chart').getContext('2d');
-const chart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: data.labels,
-        datasets: [
-            {
-                label: 'Số lượng đã bán',
-                data: data.sold,
-                backgroundColor: '#e74c3c',
-                yAxisID: 'y'
-            },
-            {
-                label: 'Doanh thu (VND)',
-                data: data.revenue,
-                backgroundColor: '#2ecc71',
-                yAxisID: 'y1'
-            }
-        ]
-    },
-    options: {
-        responsive: true,
-        scales: {
-            y: { position: 'left', title: { display: true, text: 'Số lượng' } },
-            y1: { position: 'right', title: { display: true, text: 'Doanh thu (VND)' }, grid: { drawOnChartArea: false } }
-        }
-    }
-});
+let orders = [];
+let products = {};
+let chart = null;
 
-function filter() {
-    const total = data.sold.reduce((a, b) => a + b, 0);
-    const revenue = data.revenue.reduce((a, b) => a + b, 0);
-    document.getElementById('totalQty').textContent = total;
-    document.getElementById('totalRevenue').textContent = revenue.toLocaleString('vi-VN') + ' VND';
+const fmtVnd = (n) => Number(n || 0).toLocaleString('vi-VN') + ' VND';
+
+async function fetchAll(path) {
+    const res = await fetch(`${API}/${path}?limit=10000`);
+    const json = await res.json();
+    return json.data || [];
 }
 
-filter();
+async function init() {
+    try {
+        const [donHangs, sanPhams, danhMucs] = await Promise.all([
+            fetchAll('donhangs'),
+            fetchAll('sanphams'),
+            fetchAll('danhmucs'),
+        ]);
+
+        orders = donHangs.filter((o) => COUNTED_STATUSES.includes(o.TinhTrang));
+        sanPhams.forEach((sp) => { products[sp.MaSP] = sp; });
+
+        const select = document.getElementById('filterSelect');
+        select.innerHTML = '<option value="all">Tất cả</option>' +
+            danhMucs.map((dm) => `<option value="${dm.MaDM}">${dm.TenDanhMuc}</option>`).join('');
+
+        filter();
+    } catch (err) {
+        console.error('Lỗi tải dữ liệu thống kê:', err);
+        alert('Không tải được dữ liệu thống kê. Hãy kiểm tra server.');
+    }
+}
+
+function filter() {
+    const selected = document.getElementById('filterSelect').value;
+
+    const rows = orders.filter((o) =>
+        selected === 'all' || (products[o.MaSP] && products[o.MaSP].MaDM === selected));
+
+    // Gom theo sản phẩm
+    const byProduct = {};
+    rows.forEach((o) => {
+        const key = o.MaSP || 'unknown';
+        if (!byProduct[key]) {
+            byProduct[key] = {
+                name: (products[key] && products[key].TenSP) || 'Không rõ',
+                sold: 0,
+                revenue: 0,
+            };
+        }
+        const qty = Number(o.SoLuong || 0);
+        byProduct[key].sold += qty;
+        byProduct[key].revenue += Number(o.TongTien || (Number(o.DonGia || 0) * qty));
+    });
+
+    const list = Object.values(byProduct).sort((a, b) => b.sold - a.sold);
+
+    document.getElementById('totalQty').textContent =
+        list.reduce((s, p) => s + p.sold, 0).toLocaleString('vi-VN');
+    document.getElementById('totalRevenue').textContent =
+        fmtVnd(list.reduce((s, p) => s + p.revenue, 0));
+
+    drawChart(list.slice(0, TOP_N));
+}
+
+function drawChart(top) {
+    const labels = top.map((p) => p.name);
+    const sold = top.map((p) => p.sold);
+    const revenue = top.map((p) => p.revenue);
+
+    if (chart) {
+        chart.data.labels = labels;
+        chart.data.datasets[0].data = sold;
+        chart.data.datasets[1].data = revenue;
+        chart.update();
+        return;
+    }
+
+    chart = new Chart(document.getElementById('chart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                { label: 'Số lượng đã bán', data: sold, backgroundColor: '#e74c3c', yAxisID: 'y' },
+                { label: 'Doanh thu (VND)', data: revenue, backgroundColor: '#2ecc71', yAxisID: 'y1' },
+            ],
+        },
+        options: {
+            responsive: true,
+            scales: {
+                y: { position: 'left', beginAtZero: true, title: { display: true, text: 'Số lượng' }, ticks: { precision: 0 } },
+                y1: { position: 'right', beginAtZero: true, title: { display: true, text: 'Doanh thu (VND)' }, grid: { drawOnChartArea: false } },
+            },
+        },
+    });
+}
+
+init();
 </script>
 </body>
 </html>
