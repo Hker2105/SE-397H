@@ -226,7 +226,25 @@
             if (cartProductId) cartProductId.value = sp.MaSP;
         }
 
+        let customerNames = {};
+
+        async function loadCustomerNames() {
+            try {
+                const res = await fetch(`${API}/khachhangs?limit=10000`);
+                const json = await res.json();
+                customerNames = {};
+                (json.data || []).forEach((kh) => {
+                    customerNames[kh.MaKhachHang] = kh.HoTen;
+                });
+            } catch (err) {
+                console.warn('Không tải được danh sách khách hàng', err);
+            }
+        }
+
+        const reviewerName = (maKH) => customerNames[maKH] || 'Khách hàng';
+
         async function loadReviews() {
+            await loadCustomerNames();
             const res = await fetch(`${API}/danhgias?limit=500`);
             const json = await res.json();
             const all = Array.isArray(json.data) ? json.data : [];
@@ -244,7 +262,7 @@
                 box.innerHTML = '<p class="no-review">Chưa có đánh giá nào cho sản phẩm này.</p>';
                 return;
             }
-            box.innerHTML = reviews.map(r => `<div class="review-item"><strong>${r.MaKhachHang || 'Khách hàng'}</strong><span> - ${new Date(r.NgayDG).toLocaleDateString('vi-VN')}</span><p>${r.NoiDung}</p><p>${renderStars(Number(r.Diem || 0))}</p></div>`).join('');
+            box.innerHTML = reviews.map(r => `<div class="review-item"><strong>${reviewerName(r.MaKhachHang)|| 'Khách hàng'}</strong><span> - ${new Date(r.NgayDG).toLocaleDateString('vi-VN')}</span><p>${r.NoiDung}</p><p>${renderStars(Number(r.Diem || 0))}</p></div>`).join('');
         }
 
 
