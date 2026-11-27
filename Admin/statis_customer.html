@@ -6,6 +6,34 @@
     <link rel="stylesheet" href="/Asset/Css/admin.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <title>Admin - Thống kê</title>
+    <style>
+        .table-header-row {
+            display: flex !important;
+            flex-direction: row !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            margin-bottom: 15px;
+        }
+        .table-header-row .table-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2b4f6b;
+        }
+        .table-header-row .table-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+            white-space: nowrap;
+        }
+        .table-header-row .table-search input {
+            width: 260px;
+            padding: 6px 10px;
+            font-size: 16px;
+            border: 1px solid #888;
+            border-radius: 4px;
+        }
+    </style>
 </head>
 <body>
     <header class="header">
@@ -107,7 +135,7 @@
                 </ul>
             </li>
             <li><a href="/Admin/customer_management.html">Quản lý tài khoản</a></li>
-            <li><a href="#">Quản lý voucher</a></li>
+            <li><a href="/Admin/voucher_management.html">Quản lý voucher</a></li>
 
         </ul>
     </div>
@@ -133,26 +161,18 @@
         </div>
     </div>
 
-    <!-- BIỂU ĐỒ -->
-    <div style="padding: 15px;">
-        <div style="background: white; border: 1px solid #ddd; padding: 20px;">
-            <div style="text-align: center; font-size: 16px; color: #444; margin-bottom: 10px;">
-                Số lượng đơn hàng
-            </div>
-            <div style="display: none; gap: 20px; justify-content: center; margin-bottom: 15px;">
-                <div style="display: flex; align-items: center; gap: 6px;">
-                    <div style="width: 30px; height: 14px; background: #e74c3c;"></div>
-                    <span style="font-size: 14px;">Số đơn hàng</span>
-                </div>
-            </div>
-            <canvas id="customerChart" height="300"></canvas>
-        </div>
-    </div>
-
     <!-- BẢNG KHÁCH HÀNG THÂN THIẾT -->
     <div style="padding: 15px;">
         <div style="background: white; border: 1px solid #ddd; padding: 20px;">
-            <div style="font-size: 18px; font-weight: bold; margin-bottom: 15px; color: #2b4f6b;">Top khách hàng thân thiết</div>
+            <div class="table-header-row">
+                <div class="table-title">
+                    Top khách hàng thân thiết
+                </div>
+                <div class="table-search">
+                    <span>Search:</span>
+                    <input type="text" id="searchInput" placeholder="Nhập tên khách hàng...">
+                </div>
+            </div>
             <table>
                 <thead>
                     <tr>
@@ -163,43 +183,7 @@
                         <th>Tổng chi tiêu</th>
                     </tr>
                 </thead>
-                <tbody id="customerTable">
-                    <tr>
-                        <td>1</td>
-                        <td>Nguyễn Văn An</td>
-                        <td>nguyenvanan@gmail.com</td>
-                        <td>5</td>
-                        <td>120,000,000 VND</td>
-                    </tr>
-                    <tr>
-                        <td>2</td>
-                        <td>Trần Thị Bích</td>
-                        <td>tranthib@gmail.com</td>
-                        <td>4</td>
-                        <td>98,000,000 VND</td>
-                    </tr>
-                    <tr>
-                        <td>3</td>
-                        <td>Lê Hoàng Cường</td>
-                        <td>lehoangcuong@gmail.com</td>
-                        <td>3</td>
-                        <td>75,000,000 VND</td>
-                    </tr>
-                    <tr>
-                        <td>4</td>
-                        <td>Phạm Thị Dung</td>
-                        <td>phamthidung@gmail.com</td>
-                        <td>3</td>
-                        <td>60,000,000 VND</td>
-                    </tr>
-                    <tr>
-                        <td>5</td>
-                        <td>Hoàng Văn Em</td>
-                        <td>hoangvanem@gmail.com</td>
-                        <td>2</td>
-                        <td>45,000,000 VND</td>
-                    </tr>
-                </tbody>
+                <tbody id="customerTable"></tbody>
             </table>
         </div>
     </div>
@@ -208,36 +192,107 @@
 
 </div>
 <script src="/Asset/Js/admin.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <script>
-const customers = {
-    labels: ['Nguyễn Văn An', 'Trần Thị Bích', 'Lê Hoàng Cường', 'Phạm Thị Dung', 'Hoàng Văn Em'],
-    orders: [5, 4, 3, 3, 2],
-    spent: [120000000, 98000000, 75000000, 60000000, 45000000]
-};
+    const API = 'http://127.0.0.1:3000/api';
+    const COUNTED_STATUSES = ['Đang giao', 'Đã giao'];
+    const TOP_N = 10;
 
-document.getElementById('totalCustomers').textContent = customers.labels.length;
-document.getElementById('totalOrders').textContent = customers.orders.reduce((a, b) => a + b, 0);
-document.getElementById('totalSpent').textContent = customers.spent.reduce((a, b) => a + b, 0).toLocaleString('vi-VN') + ' VND';
+    let ranking = [];   // toàn bộ khách có đơn, đã xếp hạng
 
-const ctx = document.getElementById('customerChart').getContext('2d');
-new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: customers.labels,
-        datasets: [{
-            label: 'Số đơn hàng',
-            data: customers.orders,
-            backgroundColor: '#e74c3c'
-        }]
-    },
-    options: {
-        responsive: true,
-        scales: {
-            y: { title: { display: true, text: 'Số lượng đơn hàng' }, beginAtZero: true }
+    const fmtVnd = (n) => Number(n || 0).toLocaleString('vi-VN') + ' VND';
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    // Bỏ dấu tiếng Việt để tìm "bich" vẫn ra "Bích"
+    const normalize = (s) => String(s ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim();
+
+    async function fetchAll(path) {
+        const res = await fetch(`${API}/${path}?limit=10000`);
+        const json = await res.json();
+        return json.data || [];
+    }
+
+    function renderTable(list, isSearching) {
+        const tbody = document.getElementById('customerTable');
+
+        if (!list.length) {
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align:center">${
+                isSearching ? 'Không tìm thấy khách hàng phù hợp' : 'Chưa có dữ liệu'}</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = list.map((c) => `
+            <tr>
+                <td>${c.rank}</td>
+                <td>${esc(c.name)}</td>
+                <td>${esc(c.email)}</td>
+                <td>${c.orders}</td>
+                <td>${fmtVnd(c.spent)}</td>
+            </tr>`).join('');
+    }
+
+    function applySearch() {
+        const keyword = normalize(document.getElementById('searchInput').value);
+
+        if (!keyword) {
+            renderTable(ranking.slice(0, TOP_N), false);
+            return;
+        }
+
+        const found = ranking.filter((c) =>
+            normalize(c.name).includes(keyword) || normalize(c.email).includes(keyword));
+        renderTable(found, true);
+    }
+
+    async function init() {
+        try {
+            const [donHangs, khachHangs] = await Promise.all([
+                fetchAll('donhangs'),
+                fetchAll('khachhangs'),
+            ]);
+
+            const orders = donHangs.filter((o) => COUNTED_STATUSES.includes(o.TinhTrang));
+
+            const customerMap = {};
+            khachHangs.forEach((kh) => { customerMap[kh.MaKhachHang] = kh; });
+
+            // Gom theo khách hàng
+            const stats = {};
+            orders.forEach((o) => {
+                const id = o.MaKhachHang;
+                if (!stats[id]) stats[id] = { id, orders: 0, spent: 0 };
+                stats[id].orders += 1;
+                stats[id].spent += Number(o.TongTien || (Number(o.DonGia || 0) * Number(o.SoLuong || 0)));
+            });
+
+            ranking = Object.values(stats)
+                .map((s) => {
+                    const kh = customerMap[s.id] || {};
+                    return { ...s, name: kh.HoTen || s.id, email: kh.Email || '' };
+                })
+                .sort((a, b) => b.spent - a.spent || b.orders - a.orders)
+                .map((c, i) => ({ ...c, rank: i + 1 }));
+
+            // Số liệu tổng
+            document.getElementById('totalCustomers').textContent = khachHangs.length;
+            document.getElementById('totalOrders').textContent = orders.length;
+            document.getElementById('totalSpent').textContent =
+                fmtVnd(ranking.reduce((s, c) => s + c.spent, 0));
+
+            document.getElementById('searchInput').addEventListener('input', applySearch);
+            applySearch();
+        } catch (err) {
+            console.error('Lỗi tải dữ liệu thống kê:', err);
+            alert('Không tải được dữ liệu thống kê. Hãy kiểm tra server.');
         }
     }
-});
+
+    init();
 </script>
 </body>
 </html>
