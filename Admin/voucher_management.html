@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/Asset/Css/admin.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <title>Admin - Quản lý voucher</title>
+    <style>
+        .vc-cards { display: flex; gap: 20px; padding: 15px; }
+        .vc-card { flex: 1; border-radius: 8px; padding: 14px; text-align: center; color: #fff; border: 1px solid #222; }
+        .vc-card .label { font-size: 16px; font-weight: bold; }
+        .vc-card .value { font-size: 28px; font-weight: bold; margin-top: 14px; }
+        .vc-blue { background: #4f94f0; } .vc-orange { background: #d69535; color: #000; }
+        .vc-green { background: #66b05a; } .vc-purple { background: #8a55f7; }
+
+        .vc-toolbar { display: flex; justify-content: space-between; align-items: center;
+            background: #e0e0e0; margin: 15px; padding: 14px 20px; border-radius: 6px; }
+        .vc-btn-create { background: #3b82f6; color: #fff; border: none; border-radius: 22px;
+            padding: 10px 22px; font-size: 16px; cursor: pointer; }
+        .vc-search { position: relative; }
+        .vc-search input { width: 300px; padding: 8px 10px 8px 34px; font-size: 16px;
+            border: 1px solid #333; border-radius: 6px; }
+        .vc-search i { position: absolute; left: 10px; top: 11px; color: #555; }
+
+        .vc-title { font-size: 20px; font-weight: bold; padding: 0 15px; }
+        .vc-badge { display: inline-block; padding: 8px 16px; border-radius: 8px; color: #fff; font-weight: bold; min-width: 120px; }
+        .vc-badge.active { background: #2ea44f; } .vc-badge.soon { background: #f5b84a; color: #fff; }
+        .vc-badge.expired { background: #e8453c; } .vc-badge.upcoming { background: #6b7280; }
+        .vc-del { color: #000; font-weight: bold; text-decoration: underline; cursor: pointer; }
+        .vc-wrap { padding: 15px; }
+
+        .vc-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5);
+            align-items: center; justify-content: center; z-index: 999; }
+        .vc-modal.open { display: flex; }
+        .vc-form { background: #fff; padding: 24px; border-radius: 8px; width: 460px; max-width: 92vw; }
+        .vc-form h3 { margin: 0 0 14px; color: #2b4f6b; }
+        .vc-form label { display: block; margin: 10px 0 4px; font-weight: bold; }
+        .vc-form input, .vc-form select { width: 100%; padding: 8px; font-size: 15px; border: 1px solid #aaa; border-radius: 4px; }
+        .vc-form .row { display: flex; gap: 10px; } .vc-form .row > div { flex: 1; }
+        .vc-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+        .vc-actions button { padding: 9px 20px; font-size: 15px; border: none; border-radius: 4px; cursor: pointer; }
+        .vc-save { background: #3b82f6; color: #fff; } .vc-cancel { background: #ddd; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header_left">
+            <div class="header-logo"><img src="/Asset/img/logo_admin.jpg" alt=""></div>
+            <div class="header-text"><h1>Welcome Admin</h1><span>SHOP LAPTOP</span></div>
+        </div>
+        <div class="header_right">
+            <div class="avatar"><i class="fa-regular fa-user"></i></div>
+            <span>Hello Admin</span><span class="divider">|</span>
+            <div class="header_right-logout">
+                <a href="/Owner/login.html">Logout <i class="fa-solid fa-right-from-bracket"></i></a>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar">
+        <ul>
+            <li class="nav-item"><a href=""><i class="fa-solid fa-chart-area"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="/Owner/update_info.html"><i class="fa-solid fa-circle-user"></i> User Profile</a></li>
+            <li class="nav-item"><a href="../Owner/doimatkhau.html"><i class="fa-solid fa-lock"></i> Change Password</a></li>
+            <li class="nav-item"><a href="/Admin/inbox.html"><i class="fa-solid fa-inbox"></i> Inbox <span id="inbox-unread-badge">0</span></a></li>
+            <li class="nav-item"><a href="/Owner/index.html"><i class="fa-brands fa-elementor"></i> Visit Website</a></li>
+        </ul>
+    </nav>
+
+    <div class="main">
+        <div class="sidebar">
+            <ul class="menu">
+                <li class="has-sub">
+                    <a href="#" onclick="toggleMenu(event, this)">Quản lý danh mục</a>
+                    <ul class="submenu">
+                        <li><a href="/Admin/category.html">Xem danh mục</a></li>
+                        <li><a href="/Admin/add_category.html">Thêm mới danh mục</a></li>
+                    </ul>
+                </li>
+                <li class="has-sub">
+                    <a href="#" onclick="toggleMenu(event, this)">Quản lý sản phẩm</a>
+                    <ul class="submenu">
+                        <li><a href="/Admin/product_management.html">Xem sản phẩm</a></li>
+                        <li><a href="/Admin/add_product.html">Thêm mới sản phẩm</a></li>
+                    </ul>
+                </li>
+                <li><a href="/Admin/feedback.html">Quản lý đánh giá</a></li>
+                <li class="has-sub"><a href="/Admin/order_management.html">Quản lý đơn hàng</a></li>
+                <li class="has-sub">
+                    <a href="#" onclick="toggleMenu(event, this)">Thống kê</a>
+                    <ul class="submenu">
+                        <li><a href="/Admin/statis_sales.html">Thống kê doanh thu</a></li>
+                        <li><a href="/Admin/statis_customer.html">khách hàng thân thiết</a></li>
+                    </ul>
+                </li>
+                <li><a href="/Admin/customer_management.html">Quản lý tài khoản</a></li>
+                <li><a href="/Admin/voucher_management.html">Quản lý voucher</a></li>
+            </ul>
+        </div>
+
+        <div class="content">
+            <div class="content-header">Quản lý voucher</div>
+
+            <div class="vc-cards">
+                <div class="vc-card vc-blue"><div class="label">Voucher đang hoạt động:</div><div class="value" id="statActive">0/0</div></div>
+                <div class="vc-card vc-orange"><div class="label">Voucher sắp hết hạn:</div><div class="value" id="statSoon">0</div></div>
+                <div class="vc-card vc-green"><div class="label">Tổng số tiền đã áp dụng tháng này:</div><div class="value" id="statAmount">0 VNĐ</div></div>
+                <div class="vc-card vc-purple"><div class="label">Voucher đã được suất:</div><div class="value" id="statUsed">0 lần</div></div>
+            </div>
+
+            <div class="vc-toolbar">
+                <button class="vc-btn-create" id="btnCreate"><i class="fa-solid fa-plus"></i> Tạo voucher mới</button>
+                <div class="vc-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="searchInput" placeholder="Tìm mã hoặc tên voucher...">
+                </div>
+            </div>
+
+            <div class="vc-title">Bảng danh sách voucher</div>
+            <div class="vc-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>STT</th><th>Mã voucher</th><th>Tên chiến dịch</th>
+                            <th>Loại giảm giá</th><th>Trạng thái</th><th>Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody id="voucher-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form tạo voucher -->
+    <div class="vc-modal" id="voucherModal">
+        <div class="vc-form">
+            <h3>Tạo voucher mới</h3>
+            <label>Mã voucher *</label><input type="text" id="fId" placeholder="VD: VC0000010">
+            <label>Tên chiến dịch *</label><input type="text" id="fName" placeholder="VD: Sale mùa hè">
+            <div class="row">
+                <div><label>Loại giảm giá</label>
+                    <select id="fType"><option value="VND">Giảm theo tiền (VNĐ)</option><option value="PERCENT">Giảm theo %</option></select>
+                </div>
+                <div><label>Giá trị giảm *</label><input type="number" id="fValue" min="1"></div>
+            </div>
+            <div class="row">
+                <div><label>Ngày bắt đầu</label><input type="date" id="fStart"></div>
+                <div><label>Ngày hết hạn *</label><input type="date" id="fEnd"></div>
+            </div>
+            <label>Số lượng phát hành</label><input type="number" id="fQty" min="1" value="100">
+            <div class="vc-actions">
+                <button class="vc-cancel" id="btnCancel">Hủy</button>
+                <button class="vc-save" id="btnSave">Lưu</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/Asset/Js/admin.js"></script>
+    <script src="/Asset/Js/admin_voucher.js"></script>
+</body>
+</html>
