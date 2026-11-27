@@ -41,6 +41,7 @@
         .vc-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
         .vc-actions button { padding: 9px 20px; font-size: 15px; border: none; border-radius: 4px; cursor: pointer; }
         .vc-save { background: #3b82f6; color: #fff; } .vc-cancel { background: #ddd; }
+        .vc-edit { color: #1d4ed8; font-weight: bold; text-decoration: underline; cursor: pointer; margin-right: 12px; }
     </style>
 </head>
 <body>
@@ -122,8 +123,14 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>STT</th><th>Mã voucher</th><th>Tên chiến dịch</th>
-                            <th>Loại giảm giá</th><th>Trạng thái</th><th>Hành động</th>
+                            <th>STT</th>
+                            <th>Tên chiến dịch</th>
+                            <th>Ngày bắt đầu</th>
+                            <th>Ngày kết thúc</th>
+                            <th>Giá trị</th>
+                            <th>Số lượng</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="voucher-body"></tbody>
@@ -135,8 +142,8 @@
     <!-- Form tạo voucher -->
     <div class="vc-modal" id="voucherModal">
         <div class="vc-form">
-            <h3>Tạo voucher mới</h3>
-            <label>Mã voucher *</label><input type="text" id="fId" placeholder="VD: VC0000010">
+            <h3 id="vcModalTitle">Tạo voucher mới</h3>
+            <label>Mã voucher *</label><input type="text" id="fCode" placeholder="VD: SUMMER2026">
             <label>Tên chiến dịch *</label><input type="text" id="fName" placeholder="VD: Sale mùa hè">
             <div class="row">
                 <div><label>Loại giảm giá</label>
