@@ -49,15 +49,15 @@ export async function insertDonHang(req, res){
         const data = Array.isArray(req.body) ? req.body : [req.body]
         
         for (const item of data) {
-            const { MaDH, MaKhachHang, MaVC, SoLuong, DonGia, NgayDat, TongTien, TinhTrang, GhiChu } = item
+            const { MaDH, MaKhachHang, MaVC, MaSP, SoLuong, DonGia, NgayDat, TongTien, TinhTrang, GhiChu } = item
             const ngayDatFormatted = new Date(NgayDat).toISOString().split('T')[0]
-            const maVCValue = MaVC && MaVC.trim() !== '' ? MaVC : null 
-            
+            const maVCValue = MaVC && MaVC.trim() !== '' ? MaVC : null
+
             await db.sequelize.query(
-                `INSERT INTO donhangs (MaDH, MaKhachHang, MaVC, SoLuong, DonGia, NgayDat, TongTien, TinhTrang, GhiChu, createdAt, updatedAt) 
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
+                `INSERT INTO donhangs (MaDH, MaKhachHang, MaVC, MaSP, SoLuong, DonGia, NgayDat, TongTien, TinhTrang, GhiChu, createdAt, updatedAt)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())`,
                 {
-                    replacements: [MaDH, MaKhachHang, maVCValue, SoLuong, DonGia, ngayDatFormatted, TongTien, TinhTrang, GhiChu],
+                    replacements: [MaDH, MaKhachHang, maVCValue, MaSP, SoLuong, DonGia, ngayDatFormatted, TongTien, TinhTrang, GhiChu || ''],
                     type: db.Sequelize.QueryTypes.INSERT
                 }
             )
