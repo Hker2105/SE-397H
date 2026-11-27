@@ -4,6 +4,7 @@ const donHangSchema = Joi.object({
     MaDH: Joi.string().required(),
     MaKhachHang: Joi.string().required(),
     MaVC: Joi.string().optional().allow(""),
+    MaSP: Joi.string().required(),
     SoLuong: Joi.number().integer().min(1).required(),
     DonGia: Joi.number().positive().required(),
     NgayDat: Joi.date().required(),
@@ -17,6 +18,7 @@ class insertDonHangRequest{
         this.MaDH = data.MaDH
         this.MaKhachHang = data.MaKhachHang
         this.MaVC = data.MaVC
+        this.MaSP = data.MaSP
         this.SoLuong = data.SoLuong
         this.DonGia = data.DonGia
         this.NgayDat = data.NgayDat
