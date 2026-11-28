@@ -250,3 +250,45 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   loadSanPham();
+
+  // ---------- Banner slider ----------
+  (function initBannerSlider() {
+      const SLIDE_INTERVAL = 1500; // 1.5 giây
+
+      const slider = document.getElementById('bannerSlider');
+      if (!slider) return;
+
+      const slides = Array.from(slider.querySelectorAll('.banner-slide'));
+      const dotsBox = document.getElementById('bannerDots');
+      if (slides.length < 2) return;
+
+      let current = 0;
+      let timer = null;
+
+      const dots = slides.map((_, i) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.setAttribute('aria-label', `Banner ${i + 1}`);
+          dot.addEventListener('click', () => { goTo(i); restart(); });
+          dotsBox.appendChild(dot);
+          return dot;
+      });
+
+      function goTo(index) {
+          slides[current].classList.remove('active');
+          dots[current].classList.remove('active');
+          current = (index + slides.length) % slides.length;
+          slides[current].classList.add('active');
+          dots[current].classList.add('active');
+      }
+
+      function start() { timer = setInterval(() => goTo(current + 1), SLIDE_INTERVAL); }
+      function stop() { clearInterval(timer); }
+      function restart() { stop(); start(); }
+
+      slider.addEventListener('mouseenter', stop);
+      slider.addEventListener('mouseleave', start);
+
+      goTo(0);
+      start();
+  })();
