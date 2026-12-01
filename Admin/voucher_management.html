@@ -114,7 +114,7 @@
                 <button class="vc-btn-create" id="btnCreate"><i class="fa-solid fa-plus"></i> Tạo voucher mới</button>
                 <div class="vc-search">
                     <i class="fa-solid fa-magnifying-glass"></i>
-                    <input type="text" id="searchInput" placeholder="Tìm mã hoặc tên voucher...">
+                    <input type="text" id="searchInput" placeholder="Tìm tên chiến dịch...">
                 </div>
             </div>
 
@@ -143,17 +143,16 @@
     <div class="vc-modal" id="voucherModal">
         <div class="vc-form">
             <h3 id="vcModalTitle">Tạo voucher mới</h3>
-            <label>Mã voucher *</label><input type="text" id="fCode" placeholder="VD: SUMMER2026">
-            <label>Tên chiến dịch *</label><input type="text" id="fName" placeholder="VD: Sale mùa hè">
+            <label>Tên chiến dịch </label><input type="text" id="fCode" placeholder="VD: SUMMER2026">
             <div class="row">
                 <div><label>Loại giảm giá</label>
                     <select id="fType"><option value="VND">Giảm theo tiền (VNĐ)</option><option value="PERCENT">Giảm theo %</option></select>
                 </div>
-                <div><label>Giá trị giảm *</label><input type="number" id="fValue" min="1"></div>
+                <div><label>Giá trị giảm </label><input type="number" id="fValue" min="1"></div>
             </div>
             <div class="row">
                 <div><label>Ngày bắt đầu</label><input type="date" id="fStart"></div>
-                <div><label>Ngày hết hạn *</label><input type="date" id="fEnd"></div>
+                <div><label>Ngày hết hạn </label><input type="date" id="fEnd"></div>
             </div>
             <label>Số lượng phát hành</label><input type="number" id="fQty" min="1" value="100">
             <div class="vc-actions">
