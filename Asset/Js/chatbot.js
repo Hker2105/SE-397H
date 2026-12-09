@@ -187,6 +187,54 @@
 
     document.body.appendChild(root);
 
+    const quickReplies = root.querySelector('.chatbot-quick');
+    let pointerStartX = 0;
+    let scrollStartX = 0;
+    let pointerDown = false;
+    let activePointerId = null;
+    let dragged = false;
+    let suppressChipClick = false;
+
+    // Allow mouse users to drag the quick-reply strip; touch keeps native swipe scrolling.
+    quickReplies.addEventListener('pointerdown', (event) => {
+      if (event.pointerType !== 'mouse' || event.button !== 0) return;
+      pointerDown = true;
+      activePointerId = event.pointerId;
+      dragged = false;
+      pointerStartX = event.clientX;
+      scrollStartX = quickReplies.scrollLeft;
+    });
+
+    document.addEventListener('pointermove', (event) => {
+      if (!pointerDown || event.pointerId !== activePointerId) return;
+      const distance = event.clientX - pointerStartX;
+      if (Math.abs(distance) > 4) {
+        dragged = true;
+        quickReplies.classList.add('is-dragging');
+        event.preventDefault();
+      }
+      if (dragged) quickReplies.scrollLeft = scrollStartX - distance;
+    });
+
+    const finishQuickReplyDrag = (event) => {
+      if (!pointerDown || (event && event.pointerId !== activePointerId)) return;
+      pointerDown = false;
+      activePointerId = null;
+      quickReplies.classList.remove('is-dragging');
+      if (dragged) {
+        suppressChipClick = true;
+        setTimeout(() => { suppressChipClick = false; }, 0);
+      }
+    };
+    document.addEventListener('pointerup', finishQuickReplyDrag);
+    document.addEventListener('pointercancel', finishQuickReplyDrag);
+    quickReplies.addEventListener('click', (event) => {
+      if (!suppressChipClick) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      suppressChipClick = false;
+    }, true);
+
     root.querySelector('.chatbot-toggle').addEventListener('click', () => setOpen(!state.open));
     root.querySelector('.chatbot-close').addEventListener('click', () => setOpen(false));
     root.querySelector('.chatbot-input').addEventListener('submit', (event) => {

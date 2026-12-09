@@ -178,11 +178,15 @@ async function aiReply(message, history, products) {
       signal: AbortSignal.timeout(15000),
     });
 
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error(`[G5Bot] AI API trả về HTTP ${response.status}. Kiểm tra URL, model, API key và quyền truy cập.`);
+      return null;
+    }
     const payload = await response.json();
     const text = payload?.choices?.[0]?.message?.content?.trim();
     return text || null;
-  } catch {
+  } catch (error) {
+    console.error(`[G5Bot] Không gọi được AI API (${error?.name || 'Error'}). Kiểm tra kết nối mạng và cấu hình API.`);
     return null;
   }
 }

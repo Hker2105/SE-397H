@@ -12,7 +12,9 @@ const express = require('express');
 const path = require('path');
 const dotenv = require('dotenv');
 
-dotenv.config();
+// Read backend/.env as documented, then allow root .env to provide any missing values.
+dotenv.config({ path: path.join(__dirname, 'backend', '.env'), quiet: true });
+dotenv.config({ path: path.join(__dirname, '.env'), quiet: true });
 
 const apiRoutes = require('./server/routes');
 const { notFound, errorHandler } = require('./server/middlewares/errorHandler');
