@@ -12,6 +12,7 @@ import * as danhGiaController from './controllers/danhGiaController'
 import * as thanhToanController from './controllers/thanhToanController'
 import * as gioHangController from './controllers/gioHangController'
 import * as chatbotController from './controllers/chatbotController'
+import * as thuCuDoiMoiController from './controllers/thuCuDoiMoiController'
 import asyncHandler from './middlewares/asyncHandler'
 import validate from './middlewares/validate'
 import insertsanPhamRequest from './dtos/requests/sanPham/insertsanPhamRequests'
@@ -93,6 +94,12 @@ export function AppRoute(app) {
     router.delete('/giohangs/:id', asyncHandler(gioHangController.deleteGioHang))
 
     router.post('/chatbot', asyncHandler(chatbotController.chat))
+
+    router.get('/thucudoimois', asyncHandler(thuCuDoiMoiController.getThuCuDoiMois))
+    router.get('/thucudoimois/:id', asyncHandler(thuCuDoiMoiController.getThuCuDoiMoiById))
+    router.post('/thucudoimois', asyncHandler(thuCuDoiMoiController.insertThuCuDoiMoi))
+    router.put('/thucudoimois/:id', asyncHandler(thuCuDoiMoiController.updateThuCuDoiMoi))
+    router.delete('/thucudoimois/:id', asyncHandler(thuCuDoiMoiController.deleteThuCuDoiMoi))
 
     app.use('/api/', router)
 }

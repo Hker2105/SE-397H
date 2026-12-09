@@ -28,7 +28,7 @@ module.exports = (sequelize, DataTypes) => {
     TenSPCu: DataTypes.STRING,
     MoTaTinhTrang: DataTypes.TEXT,
     GiaDinhGia: DataTypes.INTEGER,
-    MaSP: DataTypes.INTEGER,
+    MaSP: DataTypes.STRING,
     NgayGui: DataTypes.DATE,
     TrangThai: DataTypes.STRING
   }, {

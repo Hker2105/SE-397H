@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G5 Laptop - Thu cũ đổi mới</title>
+    <link rel="stylesheet" href="/Asset/Css/style.css">
+    <link rel="stylesheet" href="/Asset/Css/thucudoimoi.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+    <div id="header"></div>
+    <script src="/Asset/Js/header.js"></script>
+
+    <section class="tc-banner">
+        Thu cũ đổi mới - Trợ giá lên đời 
+    </section>
+
+    <main class="tc-container">
+        <section class="tc-left">
+            <h2>THÔNG TIN MÁY CỦA BẠN</h2>
+
+            <label class="tc-label">Tên dòng máy</label>
+            <input type="text" id="oldName" class="tc-input" placeholder="Search tên dòng máy"> <!-- 1 -->
+
+            <label class="tc-label">Tình trạng</label> <!-- 2 -->
+            <div class="tc-radios" id="conditionBox"></div>
+
+            <label class="tc-label">Cấu hình chi tiết</label>
+            <div class="tc-grid">
+                <select id="selCpu" class="tc-input"></select> <!-- 3 -->
+                <select id="selRam" class="tc-input"></select> <!-- 4 -->
+                <select id="selSsd" class="tc-input"></select> <!-- 5 -->
+                <select id="selVga" class="tc-input"></select> <!-- 6 -->
+            </div>
+
+            <label class="tc-label">Hình ảnh thực tế</label> <!-- 7 -->
+            <label class="tc-upload" id="uploadBox" for="fileInput">
+                <span id="uploadText">Upload ảnh thực tế</span>
+                <img id="uploadPreview" alt="" style="display:none">
+            </label>
+            <input type="file" id="fileInput" accept="image/*" hidden>
+        </section>
+
+        <section class="tc-right">
+            <h2>Máy bạn muốn đổi</h2>
+
+            <label class="tc-label">Nhập máy muốn đổi</label>
+            <input type="text" id="newProduct" class="tc-input" list="productList"
+                   placeholder="Nhập tên máy muốn đổi" autocomplete="off"> <!-- 8 -->
+            <datalist id="productList"></datalist>
+            <div class="tc-hint" id="newProductHint"></div>
+
+            <div class="tc-estimate">
+                <h3>Hệ thống ước tính</h3>
+                <div class="tc-row"><span>Giá thu lại:</span> <b id="estOld">--</b></div>   <!-- 9 -->
+                <div class="tc-row"><span>Giá máy mới:</span> <b id="estNew">--</b></div>   <!-- 10 -->
+                <hr>
+                <div class="tc-row tc-total"><span>Số tiền cần trả thêm:</span> <b id="estPay">--</b></div> <!-- 11 -->
+            </div>
+
+            <button type="button" class="tc-submit" id="btnSubmit">GỬI YÊU CẦU ĐỊNH GIÁ</button> <!-- 12 -->
+        </section>
+    </main>
+
+    <div id="footer"></div>
+    <script src="/Asset/Js/footer.js"></script>
+    <script src="/Asset/Js/thucudoimoi.js"></script>
+</body>
+</html>

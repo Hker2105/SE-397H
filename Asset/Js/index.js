@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // ---------- Banner slider ----------
   (function initBannerSlider() {
-      const SLIDE_INTERVAL = 1500; // 1.5 giây
+      const SLIDE_INTERVAL = 3000; // 1.5 giây
 
       const slider = document.getElementById('bannerSlider');
       if (!slider) return;
