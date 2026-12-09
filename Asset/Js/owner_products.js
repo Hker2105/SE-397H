@@ -34,6 +34,7 @@ function getImageCandidates(fileName) {
   return [
     `${SERVER}/uploads/${enc}`,
     `${SERVER}/backend/uploads/${enc}`,
+    `${SERVER}/backend/Assets/${enc}`,
     `${API}/images/${enc}`,
   ];
 }
