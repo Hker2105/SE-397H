@@ -6,6 +6,33 @@
     <link rel="stylesheet" href="/Asset/Css/admin.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <title>Admin - Thống kê</title>
+    <style>
+    .ss-card { background:#fff; border:1px solid #ddd; border-radius:10px; padding:22px; }
+    .ss-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; flex-wrap:wrap; gap:10px; }
+    .ss-title { font-size:18px; font-weight:bold; color:#2b4f6b; }
+    .ss-toggle { display:inline-flex; border:1px solid #2b4f6b; border-radius:20px; overflow:hidden; }
+    .ss-toggle button { border:none; background:#fff; padding:8px 18px; font-size:14px; cursor:pointer; color:#2b4f6b; }
+    .ss-toggle button.active { background:#2b4f6b; color:#fff; }
+
+    .ss-body { display:flex; gap:30px; align-items:center; flex-wrap:wrap; }
+    .ss-chart { position:relative; width:340px; max-width:100%; height:340px; flex:0 0 auto; margin:0 auto; }
+    .ss-center { position:absolute; inset:0; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; pointer-events:none; text-align:center; }
+    .ss-center b { font-size:26px; color:#222; }
+    .ss-center span { font-size:13px; color:#777; margin-top:2px; }
+
+    .ss-list { flex:1; min-width:280px; }
+    .ss-item { display:grid; grid-template-columns:14px 1fr auto; gap:10px; align-items:center; padding:9px 0; border-bottom:1px solid #eee; }
+    .ss-item:last-child { border-bottom:none; }
+    .ss-dot { width:14px; height:14px; border-radius:50%; }
+    .ss-name { font-size:15px; font-weight:bold; color:#333; }
+    .ss-sub { font-size:12px; color:#888; margin-top:2px; }
+    .ss-val { text-align:right; font-weight:bold; color:#222; font-size:15px; }
+    .ss-pct { font-size:12px; color:#888; font-weight:normal; }
+    .ss-bar { grid-column:2 / 4; height:6px; background:#f0f0f0; border-radius:4px; overflow:hidden; }
+    .ss-bar i { display:block; height:100%; border-radius:4px; }
+    .ss-empty { text-align:center; color:#888; padding:40px 0; width:100%; }
+</style>
 </head>
 <body>
     <header class="header">
@@ -146,21 +173,21 @@
 
         <!-- BIỂU ĐỒ -->
         <div style="padding: 15px;">
-            <div style="background: white; border: 1px solid #ddd; padding: 20px;">
-                <div style="text-align: center; font-size: 16px; color: #444; margin-bottom: 10px;">
-                    Các sản phẩm bán chạy nhất
-                </div>
-                <div style="display: none; gap: 20px; justify-content: center; margin-bottom: 15px;">
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <div style="width: 30px; height: 14px; background: #e74c3c;"></div>
-                        <span style="font-size: 14px;">Số lượng đã bán</span>
-                    </div>
-                    <div style="display: flex; align-items: center; gap: 6px;">
-                        <div style="width: 30px; height: 14px; background: #2ecc71;"></div>
-                        <span style="font-size: 14px;">Doanh thu</span>
+            <div class="ss-card">
+                <div class="ss-head">
+                    <div class="ss-title">Tỷ trọng các sản phẩm bán chạy nhất</div>
+                    <div class="ss-toggle">
+                        <button type="button" id="modeQty" class="active">Theo số lượng</button>
+                        <button type="button" id="modeRev">Theo doanh thu</button>
                     </div>
                 </div>
-                <canvas id="chart" height="300"></canvas>
+                <div class="ss-body" id="ssBody">
+                    <div class="ss-chart">
+                        <canvas id="chart"></canvas>
+                        <div class="ss-center"><b id="centerValue">0</b><span id="centerLabel">sản phẩm đã bán</span></div>
+                    </div>
+                    <div class="ss-list" id="ssList"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -170,13 +197,19 @@
 <script>
 const API = 'http://127.0.0.1:3000/api';
 const COUNTED_STATUSES = ['Đang giao', 'Đã giao'];
-const TOP_N = 10;
+const TOP_N = 6; // số sản phẩm hiển thị riêng, phần còn lại gộp vào "Khác"
+const COLORS = ['#4f94f0', '#ef5350', '#66bb6a', '#ffb74d', '#8a55f7', '#26c6da', '#b0bec5'];
 
 let orders = [];
 let products = {};
 let chart = null;
+let mode = 'qty'; // 'qty' | 'rev'
+let currentList = [];
 
 const fmtVnd = (n) => Number(n || 0).toLocaleString('vi-VN') + ' VND';
+const fmtNum = (n) => Number(n || 0).toLocaleString('vi-VN');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 async function fetchAll(path) {
     const res = await fetch(`${API}/${path}?limit=10000`);
@@ -187,17 +220,18 @@ async function fetchAll(path) {
 async function init() {
     try {
         const [donHangs, sanPhams, danhMucs] = await Promise.all([
-            fetchAll('donhangs'),
-            fetchAll('sanphams'),
-            fetchAll('danhmucs'),
+            fetchAll('donhangs'), fetchAll('sanphams'), fetchAll('danhmucs'),
         ]);
 
         orders = donHangs.filter((o) => COUNTED_STATUSES.includes(o.TinhTrang));
         sanPhams.forEach((sp) => { products[sp.MaSP] = sp; });
 
-        const select = document.getElementById('filterSelect');
-        select.innerHTML = '<option value="all">Tất cả</option>' +
-            danhMucs.map((dm) => `<option value="${dm.MaDM}">${dm.TenDanhMuc}</option>`).join('');
+        document.getElementById('filterSelect').innerHTML =
+            '<option value="all">Tất cả</option>' +
+            danhMucs.map((dm) => `<option value="${dm.MaDM}">${esc(dm.TenDanhMuc)}</option>`).join('');
+
+        document.getElementById('modeQty').addEventListener('click', () => setMode('qty'));
+        document.getElementById('modeRev').addEventListener('click', () => setMode('rev'));
 
         filter();
     } catch (err) {
@@ -206,68 +240,125 @@ async function init() {
     }
 }
 
+function setMode(m) {
+    mode = m;
+    document.getElementById('modeQty').classList.toggle('active', m === 'qty');
+    document.getElementById('modeRev').classList.toggle('active', m === 'rev');
+    renderChart();
+}
+
 function filter() {
     const selected = document.getElementById('filterSelect').value;
-
     const rows = orders.filter((o) =>
         selected === 'all' || (products[o.MaSP] && products[o.MaSP].MaDM === selected));
 
-    // Gom theo sản phẩm
     const byProduct = {};
     rows.forEach((o) => {
         const key = o.MaSP || 'unknown';
         if (!byProduct[key]) {
-            byProduct[key] = {
-                name: (products[key] && products[key].TenSP) || 'Không rõ',
-                sold: 0,
-                revenue: 0,
-            };
+            byProduct[key] = { name: (products[key] && products[key].TenSP) || 'Không rõ', sold: 0, revenue: 0 };
         }
         const qty = Number(o.SoLuong || 0);
         byProduct[key].sold += qty;
         byProduct[key].revenue += Number(o.TongTien || (Number(o.DonGia || 0) * qty));
     });
 
-    const list = Object.values(byProduct).sort((a, b) => b.sold - a.sold);
+    currentList = Object.values(byProduct);
 
-    document.getElementById('totalQty').textContent =
-        list.reduce((s, p) => s + p.sold, 0).toLocaleString('vi-VN');
-    document.getElementById('totalRevenue').textContent =
-        fmtVnd(list.reduce((s, p) => s + p.revenue, 0));
+    document.getElementById('totalQty').textContent = fmtNum(currentList.reduce((s, p) => s + p.sold, 0));
+    document.getElementById('totalRevenue').textContent = fmtVnd(currentList.reduce((s, p) => s + p.revenue, 0));
 
-    drawChart(list.slice(0, TOP_N));
+    renderChart();
 }
 
-function drawChart(top) {
-    const labels = top.map((p) => p.name);
-    const sold = top.map((p) => p.sold);
-    const revenue = top.map((p) => p.revenue);
+// Lấy Top N theo chế độ hiện tại, gộp phần còn lại thành "Khác"
+function buildSlices() {
+    const key = mode === 'qty' ? 'sold' : 'revenue';
+    const sorted = [...currentList].filter((p) => p[key] > 0).sort((a, b) => b[key] - a[key]);
+    const top = sorted.slice(0, TOP_N);
+    const rest = sorted.slice(TOP_N);
 
-    if (chart) {
-        chart.data.labels = labels;
-        chart.data.datasets[0].data = sold;
-        chart.data.datasets[1].data = revenue;
-        chart.update();
+    const slices = top.map((p) => ({ name: p.name, sold: p.sold, revenue: p.revenue }));
+    if (rest.length) {
+        slices.push({
+            name: `Khác (${rest.length} sản phẩm)`,
+            sold: rest.reduce((s, p) => s + p.sold, 0),
+            revenue: rest.reduce((s, p) => s + p.revenue, 0),
+        });
+    }
+    return { slices, key };
+}
+
+function renderChart() {
+    const { slices, key } = buildSlices();
+    const total = slices.reduce((s, p) => s + p[key], 0);
+    const body = document.getElementById('ssBody');
+
+    // Chưa có dữ liệu
+    if (!slices.length) {
+        if (chart) { chart.destroy(); chart = null; }
+        document.getElementById('ssList').innerHTML = '<div class="ss-empty">Chưa có dữ liệu bán hàng</div>';
+        document.getElementById('centerValue').textContent = '0';
+        document.getElementById('centerLabel').textContent = mode === 'qty' ? 'sản phẩm đã bán' : 'VND doanh thu';
         return;
     }
 
-    chart = new Chart(document.getElementById('chart').getContext('2d'), {
-        type: 'bar',
+    const colors = slices.map((_, i) => COLORS[i % COLORS.length]);
+    const values = slices.map((p) => p[key]);
+
+    // Giữa vòng tròn
+    document.getElementById('centerValue').textContent =
+        mode === 'qty' ? fmtNum(total) : (total / 1e6).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' tr';
+    document.getElementById('centerLabel').textContent =
+        mode === 'qty' ? 'sản phẩm đã bán' : 'VND doanh thu';
+
+    const config = {
+        type: 'doughnut',
         data: {
-            labels,
-            datasets: [
-                { label: 'Số lượng đã bán', data: sold, backgroundColor: '#e74c3c', yAxisID: 'y' },
-                { label: 'Doanh thu (VND)', data: revenue, backgroundColor: '#2ecc71', yAxisID: 'y1' },
-            ],
+            labels: slices.map((p) => p.name),
+            datasets: [{ data: values, backgroundColor: colors, borderColor: '#fff', borderWidth: 3, hoverOffset: 12 }],
         },
         options: {
             responsive: true,
-            scales: {
-                y: { position: 'left', beginAtZero: true, title: { display: true, text: 'Số lượng' }, ticks: { precision: 0 } },
-                y1: { position: 'right', beginAtZero: true, title: { display: true, text: 'Doanh thu (VND)' }, grid: { drawOnChartArea: false } },
+            maintainAspectRatio: false,
+            cutout: '62%',
+            animation: { animateRotate: true, duration: 700 },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: (ctx) => {
+                            const v = ctx.parsed;
+                            const pct = total ? (v / total * 100).toFixed(1) : 0;
+                            return mode === 'qty'
+                                ? ` ${fmtNum(v)} sản phẩm (${pct}%)`
+                                : ` ${fmtVnd(v)} (${pct}%)`;
+                        },
+                    },
+                },
             },
         },
-    });
+    };
+
+    if (chart) chart.destroy();
+    chart = new Chart(document.getElementById('chart').getContext('2d'), config);
+
+    // Bảng xếp hạng bên phải
+    document.getElementById('ssList').innerHTML = slices.map((p, i) => {
+        const pct = total ? (p[key] / total * 100) : 0;
+        const main = mode === 'qty' ? `${fmtNum(p.sold)} sp` : fmtVnd(p.revenue);
+        const sub = mode === 'qty' ? fmtVnd(p.revenue) : `${fmtNum(p.sold)} sản phẩm`;
+        return `
+        <div class="ss-item">
+            <span class="ss-dot" style="background:${colors[i]}"></span>
+            <div>
+                <div class="ss-name">${esc(p.name)}</div>
+                <div class="ss-sub">${sub}</div>
+            </div>
+            <div class="ss-val">${main}<br><span class="ss-pct">${pct.toFixed(1)}%</span></div>
+            <div class="ss-bar"><i style="width:${pct}%;background:${colors[i]}"></i></div>
+        </div>`;
+    }).join('');
 }
 
 init();
